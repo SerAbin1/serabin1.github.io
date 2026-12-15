@@ -1,0 +1,174 @@
+---
+title: "Daily Coding Challenge"
+description: "I'm doing daily coding challenges and publishing my attempts here. This is not a polished guide or a deep explanation of the problem with solution and is not intended to be. It'll be a copy paste of my Obsidian note of the day with all the rough drafts and failed attempts included. And sometimes there won't be solutions either."
+date: "2026-12-16"
+lastUpdated: "2026-12-16"
+---
+
+Today, I have chosen to do [Advent Of Code Day 4 Puzzle 1]([Day 4 - Advent of Code 2026](https://adventofcode.com/2026/day/4)).
+
+## Initial Thoughts
+
+My initial thought was that this will require some trick. A brute force solution was forming in my mind but that thought led me to discard it and I looked at a published solution. Immediate regret. He did the brute-force approach.
+
+Lesson learned: Don't aim for clever. Be simple.
+
+## Solution
+
+First read the input. There is not much processing to be done. Each line is a barcode.
+
+```python
+barcodes = open("input.txt", "r").read().split()
+```
+
+I like to start from the top. We need to find the total cost for printing all the barcodes. We know that for each barcode we need to find the shortest sequence of instructions that can be repeated to print the barcode. And we are just going to brute force that and find the one with min cost.
+
+```python
+def total_cost(barcodes):
+ cost = 0
+ for barcode in barcodes:
+  candidates = generate_candidate_barcodes(barcode)
+  cost += min(barcode_cost(candidate) for candidate in candidates)
+
+ return cost
+```
+
+And that's all there is to it.
+
+To generate the candidate barcodes we can read the problem statement carefully:
+
+- If all colors are legible, just return it
+- If all the colors are illegible ("?"), then we can use any color (say, "v")
+- If only one unique color and rest illegible, then we can use that same color
+- Otherwise, we will need to generate all possibilities
+
+```python
+def generate_candidate_barcodes(barcode):
+ # all colors legible
+ if not "?" in barcode:
+  return [barcode]
+
+ # all colors illegible
+ if all(ch == "?" for ch in barcode):
+  return ["v" * len(barcode)]
+
+ # only one unique color
+ unique_colors = set(barcode)
+ unique_colors.remove("?")
+
+ if len(unique_colors) == 1:
+  (color,) = unique_colors
+  return [color * len(barcode)]
+
+ # multiple colors and ?s
+ candidate_barcodes = []
+ to_process = {barcode} # to avoid duplicate candidates
+
+ while to_process:
+  candidate = to_process.pop()
+  if "?" not in candidate:
+   candidate_barcodes.append(candidate)
+   continue
+  for ch in unique_colors:
+   to_process.add(candidate.replace("?", ch, 1))
+
+ return candidate_barcodes
+```
+
+Now we need to find the cost of all those generated candidates to choose the least cost one. Cost is the length of the sequence of instructions that is needed to print the barcode. Smaller the instructions, smaller the cost.
+
+What is the smallest sequence of colors/instructions that can be repeated to get the barcode?
+Let's take an example with barcode `vyovy:
+
+```
+v, vv, vvv, etc     != vyovy
+vy, vyvy, etc       != vyovy
+vyo, vy             == vyovy
+```
+
+If we take the first color, it can never print the barcode. Neither can just the first two, but the first three colors in the barcode can be repeated to print the barcode, with the end cut off.
+
+```python
+def barcode_cost(barcode):
+ for i in range(1, len(barcode)):
+  if can_equal_target(barcode[:i], barcode):
+   return i
+
+ return len(barcode)
+```
+
+So we need a way to repeat a substring repeatedly and compare it with the barcode. But, since the substring can be cutoff, we don't want to do a whole match of the substring with the barcode. Instead, we'll like to do it one at a time so truncation is handled automatically.
+
+In Python, `cycle` from `itertools` repeats an iterable like a string or list element by element unto infinity. Pairing that with a zip, we can compare the substring element by element with the barcode.
+
+```python
+def can_equal_target(substring, target):
+ for ch1, ch2 in zip(cycle(substring), target):
+  if ch1 != ch2:
+   return False
+
+ return True
+```
+
+Here is the complete code:
+
+```python
+from itertools import cycle
+
+def generate_candidate_barcodes(barcode):
+    # all colors legible
+    if not "?" in barcode:
+        return [barcode]
+
+    # all colors illegible
+    if all(ch == "?" for ch in barcode):
+        return ["v" * len(barcode)]
+
+    # only one unique color
+    unique_colors = set(barcode)
+    unique_colors.remove("?")
+
+    if len(unique_colors) == 1:
+        (color,) = unique_colors
+        return [color * len(barcode)]
+
+    # multiple colors and ?s
+    candidate_barcodes = []
+    to_process = {barcode} # to avoid duplicate candidates
+
+    while to_process:
+        candidate = to_process.pop()
+        if "?" not in candidate:
+            candidate_barcodes.append(candidate)
+            continue
+        for ch in unique_colors:
+            to_process.add(candidate.replace("?", ch, 1))
+
+    return candidate_barcodes
+
+def can_equal_target(substring, target):
+    for ch1, ch2 in zip(cycle(substring), target):
+        if ch1 != ch2:
+            return False
+
+    return True
+
+def barcode_cost(barcode):
+    for i in range(1, len(barcode)):
+        if can_equal_target(barcode[:i], barcode):
+            return i
+
+    return len(barcode)
+
+def total_cost(barcodes):
+    cost = 0
+    for barcode in barcodes:
+        candidates = generate_candidate_barcodes(barcode)
+        cost += min(barcode_cost(candidate) for candidate in candidates)
+
+    return cost
+
+barcodes = open("input.txt", "r").read().split()
+
+print(total_cost(barcodes))
+```
