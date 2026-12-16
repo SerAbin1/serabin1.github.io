@@ -1,15 +1,17 @@
 ---
 title: "Daily Coding Challenge"
 description: "I'm doing daily coding challenges and publishing my attempts here. This is not a polished guide or a deep explanation of the problem with solution and is not intended to be. It'll be a copy paste of my Obsidian note of the day with all the rough drafts and failed attempts included. And sometimes there won't be solutions either."
-date: "2026-12-16"
+date: "2026-12-15"
 lastUpdated: "2026-12-16"
 ---
 
-Today, I have chosen to do [Advent Of Code Day 4 Puzzle 1]([Day 4 - Advent of Code 2026](https://adventofcode.com/2026/day/4)).
+Today, I have chosen to do [Advent Of Code Day 4](https://adventofcode.com/2026/day/4).
+
+# Puzzle 1
 
 ## Initial Thoughts
 
-My initial thought was that this will require some trick. A brute force solution was forming in my mind but that thought led me to discard it and I looked at a published solution. Immediate regret. He did the brute-force approach.
+My initial thought was that this will require some trick. A brute force solution was forming in my mind but that thought led me to discard it and I looked at a published solution. Immediate regret. [He](https://notes.hamatti.org/technology/advent-of-code/2026/day-4#part-1) did the brute-force approach. The code is [here](https://github.com/Hamatti/adventofcode-2026/blob/main/src/day_4.py). Below is my own version of it.
 
 Lesson learned: Don't aim for clever. Be simple.
 
@@ -171,4 +173,161 @@ def total_cost(barcodes):
 barcodes = open("input.txt", "r").read().split()
 
 print(total_cost(barcodes))
+```
+
+# Puzzle 2
+
+## Initial Thoughts
+
+Yeah, this ain't gonna work. Brute force is off the table. I have absolutely no idea how to do this. So we'll look at other solutions and see what we can learn.
+
+## Solution
+
+From Claude:
+
+```python
+barcode = "".join(open("input.txt").read().split())
+
+def shortest_period(barcode):
+    length = len(barcode)
+
+    for pattern_length in range(1, length + 1):
+        pattern_works = True
+
+        for slot in range(pattern_length):
+            characters_in_slot = barcode[slot::pattern_length]
+
+            known_colors = {c for c in characters_in_slot if c != "?"}
+
+            if len(known_colors) > 1:
+                pattern_works = False
+                break
+
+        if pattern_works:
+            return pattern_length
+
+print(shortest_period(barcode))
+```
+
+We need to find the shortest repeating pattern that can print the barcode.
+
+For example:
+
+```
+v y ? v ? o
+0 1 2 3 4 5
+```
+
+If pattern length is 3, then we have 3 slots that must be the same across every repetition:
+
+```
+v y ? & v ? o
+0 1 2   0 1 2
+```
+
+Will that work? We can find out by checking if they are equal. We'll check slot by slot:
+v == v (Yes, both v)
+y == ? (Yes, ? can be anything)
+? == o (Yes, ? can be anything)
+
+So for an instruction of length 6 (`vy?v?o`), and pattern length 3, we need every slot in the pattern to match its equivalent slot in the next repitition. ie, 0 should match 3, 1 with 4, 2 with 5 etc given pattern length 3.
+
+```
+v y ? v ? o
+0 1 2 0 1 2
+0 1 2 3 4 5
+```
+
+Let's look at the code again.
+Pattern length can be anything and we need to find the shortest:
+
+```python
+for pattern_length in range(1, len(barcode) + 1):
+```
+
+For each slot in the pattern, we need to find the same slot in the next pattern and check if equal:
+
+```python
+for slot in range(pattern_length):
+ characters_in_slot = barcode[slot::pattern_length] # 0, 3, 6 etc for slot 0 and so on
+```
+
+When checking if slots are equal, we don't care about `?` as it can match with anything.
+
+```python
+known_colors = {c for c in characters_in_slot if c != "?"}
+
+if len(known_colors) > 1:
+ pattern_works = False
+ break
+```
+
+This is actually not that bad. Maybe I should have tried to do this myself for longer.
+
+Another solution, adapted from [here](https://github.com/Hamatti/adventofcode-2026/blob/main/src/day_4.py) to match our vocab:
+
+```python
+from itertools import batched
+
+WILDCARD = "?"
+
+barcode = "".join(open("input.txt").read().split())
+
+
+def is_wildcard_equal(chunk, pattern):
+    for chunk_char, pattern_char in zip(chunk, pattern):
+        if chunk_char == WILDCARD or pattern_char == WILDCARD:
+            continue
+        if chunk_char != pattern_char:
+            return False
+    return True
+
+
+def combine(chunk, pattern):
+    """
+    Merge two wildcard equal strings: wherever one has a
+    wildcard, take the character from the other.
+    """
+    assert is_wildcard_equal(chunk, pattern)
+
+    merged = ""
+    for chunk_char, pattern_char in zip(chunk, pattern):
+        if chunk_char == WILDCARD:
+            merged += pattern_char
+        elif pattern_char == WILDCARD:
+            merged += chunk_char
+        else:
+            merged += chunk_char
+    return merged
+
+
+def all_chunks_match(chunks):
+    """
+    Check that every chunk is wildcard equal to the pattern
+    built so far, growing the pattern as wildcards get filled in.
+    """
+    pattern = chunks[0]
+    for chunk in chunks:
+        if not is_wildcard_equal(chunk, pattern):
+            return False
+
+        pattern = combine(chunk, pattern)
+    return True
+
+
+def shortest_period(barcode):
+    """
+    Try pattern lengths 1, 2, 3, ... Cut the barcode into chunks
+    of that length and check that all chunks agree with each other.
+    The first pattern length that works is the answer.
+    """
+    for pattern_length in range(1, len(barcode)):
+        chunks = ["".join(batch) for batch in batched(barcode, pattern_length)]
+        if all_chunks_match(chunks):
+            return pattern_length
+
+    return len(barcode)
+
+
+print(shortest_period(barcode))
 ```
