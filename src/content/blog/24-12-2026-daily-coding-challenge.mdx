@@ -1,0 +1,187 @@
+---
+title: "Daily Coding Challenge"
+description: "I'm doing daily coding challenges and publishing my attempts here. This is not a polished guide or a deep explanation of the problem with solution and is not intended to be. It'll be a copy paste of my Obsidian note of the day with all the rough drafts and failed attempts included. And sometimes there won't be solutions either."
+date: "2026-12-24"
+lastUpdated: "2026-12-24"
+---
+
+Today, I did [Advent Of Code Day 5](https://adventofcode.com/2026/day/5) puzzle 2.
+
+# Puzzle 2
+
+## Intuition
+
+The Elves can now press any number of times with the only constraint that the display can't contain higher than 4 digits.
+
+So the old `for _ in range(3)` is out and `while True` is in.
+
+The terminating condition is easy enough in words: stop when we can no longer get any new values under 5 digits.
+
+My first thought was to use a boolean flag to check if we we were able to get atleast one new value in an iteration. It didn't work and I realized the approach was untenable.
+
+And a whole bunch of trial and error later, I finally reached the solution.
+
+## Solution
+
+First, let's do the easy part. Ensuring a `press_button` doesn't return a result higher than 4 digits.
+
+```python
+def press_button(display, button):
+    if "*" in button:
+        multiplier = int(re.findall(r"\d+", button)[0])
+        return str(int(display) * multiplier) if (int(display) * multiplier) < 9999 else display
+
+    if "/" in button:
+        divider = int(re.findall(r"\d+", button)[0])
+        return str(int(display) // divider)
+
+    if "->" in button:
+        a, b = button.split("->")
+        return display.replace(a, b)
+
+    if button == "oct":
+        display = str(oct(int(display)))
+        return display[2:]
+
+    if "bksp" in button:
+        return display[:-1] if len(display) > 1 else "0"
+
+    if display == "0":
+        return button
+
+    return display + button if int(display) + int(button) < 9999 else display
+```
+
+Multiplication and addition can lead to a higher number, so we only do it if the result is less than 5 digits.
+
+But that code is wrong. 2 issues. Can you see?
+
+The easy issue is that the addition is not actually numerical addition but string concatenation. So we are performing concatenation (which may result in >4 digits) but using addition as our condition.
+
+Fix:
+
+```python
+return display + button if len(display + button) < 5 else display
+```
+
+What's the other issue? Oct.
+
+```
+oct(9772) -> '0o23054'
+```
+
+Fix:
+
+```python
+if button == "oct":
+    new_display = str(oct(int(display)))[2:]
+    return new_display if int(new_display) < 9999 else display
+```
+
+So the new press_button:
+
+```python
+def press_button(display, button):
+    if "*" in button:
+        multiplier = int(re.findall(r"\d+", button)[0])
+        return str(int(display) * multiplier) if (int(display) * multiplier) < 9999 else display
+
+    if "/" in button:
+        divider = int(re.findall(r"\d+", button)[0])
+        return str(int(display) // divider)
+
+    if "->" in button:
+        a, b = button.split("->")
+        return display.replace(a, b)
+
+    if button == "oct":
+        new_display = str(oct(int(display)))[2:]
+        return new_display if int(new_display) < 9999 else display
+
+    if "bksp" in button:
+        return display[:-1] if len(display) > 1 else "0"
+
+    if display == "0":
+        return button
+
+    return display + button if int(display) + int(button) < 9999 else display
+```
+
+If, from the current state, we can't reach a new state that is not already in our result (the cumulative set of all the values found so far), then we have found all the values possible under 5 digits.
+
+```python
+def main():
+    current = {"0"}
+    result = {"0"}
+
+    while True:
+        next_states = set()
+        for display in current:
+            for button in buttons:
+                next_states.add(press_button(display, button))
+
+        # already found everything under 5 digits
+        if next_states.issubset(result):
+            break
+        current = next_states
+        result.update(next_states)
+
+    print(sum(int(n) for n in result))
+
+main()
+```
+
+Even though the above code actually passed AOC, it has one mistake. I'm checking `< 9999` instead of `<= 9999`
+
+Here's the full code:
+
+```python
+import re
+
+buttons = [b[1:-1] if b.startswith("[") and b.endswith("]") else b
+           for b in open("input.txt", "r").read().split()]
+
+def press_button(display, button):
+    if "*" in button:
+        multiplier = int(re.findall(r"\d+", button)[0])
+        return str(int(display) * multiplier) if (int(display) * multiplier) < 9999 else display
+
+    if "/" in button:
+        divider = int(re.findall(r"\d+", button)[0])
+        return str(int(display) // divider)
+
+    if "->" in button:
+        a, b = button.split("->")
+        return display.replace(a, b)
+
+    if button == "oct":
+        new_display = str(oct(int(display)))[2:]
+        return new_display if int(new_display) < 9999 else display
+
+    if "bksp" in button:
+        return display[:-1] if len(display) > 1 else "0"
+
+    if display == "0":
+        return button
+
+    return display + button if len(display + button) < 5 else display
+
+def main():
+    current = {"0"}
+    result = {"0"}
+
+    while True:
+        next_states = set()
+        for display in current:
+            for button in buttons:
+                next_states.add(press_button(display, button))
+
+        if next_states.issubset(result):
+            break
+        current = next_states
+        result.update(next_states)
+
+    print(sum(int(n) for n in result))
+
+main()
+```
