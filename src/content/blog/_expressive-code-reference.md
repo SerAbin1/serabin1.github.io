@@ -148,7 +148,29 @@ Related meta options:
 
 ---
 
-## 7. Copy button
+## 7. Line numbers
+
+Line numbers are enabled for every code block by default via `@expressive-code/plugin-line-numbers`.
+
+Disable per block with `showLineNumbers=false`:
+
+````md
+```python showLineNumbers=false
+print("no line numbers here")
+```
+````
+
+Start counting from a different number with `startLineNumber`:
+
+````md
+```python startLineNumber=10
+print("starts at line 10")
+```
+````
+
+---
+
+## 8. Copy button
 
 Every code block gets Expressive Code's copy button automatically.
 
@@ -163,13 +185,5 @@ These require extra plugins to be added to the project:
   ````md
   ```js collapse={1-5, 12-14}
   // collapsed boilerplate
-  ```
-  ````
-
-- **Line numbers** — `@expressive-code/plugin-line-numbers`
-
-  ````md
-  ```js showLineNumbers
-  // numbered lines
   ```
   ````

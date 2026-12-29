@@ -35,6 +35,12 @@
   }
 }
 
+/* Tighter line-number gutter (plugin default pads 2ch on each side) */
+.markdown-content .expressive-code .gutter .ln {
+  min-width: 1ch;
+  padding-inline: 0.75ch;
+}
+
 .markdown-content h1 {
   font-size: clamp(1.8rem, 4.8vw, 2.25rem) !important;
   font-weight: 600 !important;

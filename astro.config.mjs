@@ -4,6 +4,7 @@ import tailwind from "@astrojs/tailwind";
 import sitemap from "@astrojs/sitemap";
 import mdx from "@astrojs/mdx";
 import expressiveCode from "astro-expressive-code";
+import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 
 // https://astro.build/config
 export default defineConfig({
@@ -40,6 +41,7 @@ export default defineConfig({
     sitemap(),
     expressiveCode({
       themes: ["github-dark"],
+      plugins: [pluginLineNumbers()],
       defaultProps: {
         wrap: true,
       },
@@ -49,6 +51,7 @@ export default defineConfig({
         codeFontSize: "1.05rem",
         codePaddingBlock: "1rem",
         codePaddingInline: "1rem",
+        gutterBorderWidth: "0px",
       },
     }),
     mdx(),
