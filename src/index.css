@@ -21,75 +21,17 @@
   --code-number: 268 80% 75%;
 }
 
-/* Shiki adds background-color as CSS vars when defaultColor: false — set fallback bg */
-.markdown-content pre.astro-code {
-  background-color: #0d1117 !important;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  overflow-x: auto;
+/* Expressive Code block spacing (replaces old pre.astro-code margins) */
+.markdown-content .expressive-code {
   margin-bottom: 1.5rem;
-  font-size: 1.05rem;
   margin-left: -1rem;
   margin-right: -1rem;
 }
 
 @media (min-width: 640px) {
-  .markdown-content pre.astro-code {
+  .markdown-content .expressive-code {
     margin-left: 0;
     margin-right: 0;
-  }
-}
-
-/* Copy button for code blocks */
-.code-block-wrapper {
-  position: relative;
-}
-
-.code-copy-btn {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 10;
-  width: 2rem;
-  height: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.375rem;
-  border: 1px solid hsl(var(--border));
-  background-color: hsl(var(--background) / 0.7);
-  color: hsl(var(--foreground));
-  cursor: pointer;
-  opacity: 0;
-  transition:
-    opacity 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.code-block-wrapper:hover .code-copy-btn {
-  opacity: 1;
-}
-
-.code-copy-btn:hover {
-  background-color: hsl(var(--muted));
-}
-
-.code-copy-btn.copied {
-  opacity: 1;
-  border-color: hsl(var(--terminal-green));
-  color: hsl(var(--terminal-green));
-}
-
-.code-copy-btn svg {
-  display: block;
-  width: 1rem;
-  height: 1rem;
-}
-
-@media (max-width: 639px) {
-  .code-copy-btn {
-    opacity: 0;
-    pointer-events: auto;
   }
 }
 
