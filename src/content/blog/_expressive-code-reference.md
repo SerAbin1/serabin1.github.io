@@ -6,6 +6,26 @@ Cheatsheet for annotating code blocks in blog posts (`src/content/blog/*.mdx`).
 
 Each section below shows the Markdown source to copy. Paste it into an `.mdx` blog post to see the rendered result.
 
+## Quick reference: per-block overrides
+
+Add these inside the opening fence after the language, e.g. ` ```python title="file.py" wrap=false `:
+
+| Option                                 | What it does                                                       | Example                               |
+| -------------------------------------- | ------------------------------------------------------------------ | ------------------------------------- |
+| `title="..."`                          | Shows a filename/title bar on the block                            | ` ```python title="press_button.py" ` |
+| `{1,4-6}`                              | Highlights lines (neutral color)                                   | ` ```python {2-4} `                   |
+| `ins={...}` / `del={...}`              | Green inserted / red deleted lines                                 | ` ```js ins={3-4} del={2} `           |
+| `{"A":5}`                              | Adds a label badge to a marked line/range                          | ` ```js {"A":5} `                     |
+| `"text"` / `ins="text"` / `del="text"` | Highlights matching text inline                                    | ` ```js "return true;" `              |
+| `/regex/`                              | Highlights regex matches inline                                    | ` ```js /console\.log\(.*\)/ `        |
+| `diff` + `+`/`-` lines                 | Diff view; add `lang="js"` to keep syntax highlighting             | ` ```diff lang="js" `                 |
+| `frame="none"`                         | Removes the frame/title bar                                        | ` ```python frame="none" `            |
+| `frame="terminal"`                     | Forces a terminal window frame on non-shell languages              | ` ```python frame="terminal" `        |
+| `wrap=false`                           | Disables word wrap for this block (scrolls horizontally)           | ` ```python wrap=false `              |
+| `showLineNumbers=false`                | Hides line numbers for this block                                  | ` ```python showLineNumbers=false `   |
+| `startLineNumber=10`                   | Changes the first line number                                      | ` ```python startLineNumber=10 `      |
+| `collapse={1-5}`                       | Collapses line ranges behind an expandable "X collapsed lines" row | ` ```python collapse={1-5} `          |
+
 ---
 
 ## 1. Title + line highlights
@@ -170,20 +190,43 @@ print("starts at line 10")
 
 ---
 
-## 8. Copy button
+## 8. Collapsible sections
 
-Every code block gets Expressive Code's copy button automatically.
+Collapses boilerplate behind a clickable "X collapsed lines" row via `@expressive-code/plugin-collapsible-sections`.
+
+````md
+```python title="solution.py" collapse={1-4}
+import re
+import sys
+
+# ...setup boilerplate...
+
+def solve(display):
+    return display
+```
+````
+
+Collapse multiple ranges with commas: `collapse={1-5, 12-14}`.
+
+By default the section expands and cannot be re-collapsed. Change that with `collapseStyle`:
+
+- `collapseStyle="github"` — default; expands and cannot be re-collapsed.
+- `collapseStyle="collapsible-start"` — summary stays above the expanded code and can re-collapse.
+- `collapseStyle="collapsible-end"` — summary stays below the expanded code.
+- `collapseStyle="collapsible-auto"` — picks start/end based on position in the block.
+
+````md
+```python collapse={1-4} collapseStyle="collapsible-auto"
+import re
+import sys
+
+def solve(display):
+    return display
+```
+````
 
 ---
 
-## Optional features (not installed yet)
+## 9. Copy button
 
-These require extra plugins to be added to the project:
-
-- **Collapsible sections** — `@expressive-code/plugin-collapsible-sections`
-
-  ````md
-  ```js collapse={1-5, 12-14}
-  // collapsed boilerplate
-  ```
-  ````
+Every code block gets Expressive Code's copy button automatically.

@@ -5,6 +5,7 @@ import sitemap from "@astrojs/sitemap";
 import mdx from "@astrojs/mdx";
 import expressiveCode from "astro-expressive-code";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
+import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 
 // https://astro.build/config
 export default defineConfig({
@@ -41,7 +42,7 @@ export default defineConfig({
     sitemap(),
     expressiveCode({
       themes: ["github-dark"],
-      plugins: [pluginLineNumbers()],
+      plugins: [pluginCollapsibleSections(), pluginLineNumbers()],
       defaultProps: {
         wrap: true,
       },
