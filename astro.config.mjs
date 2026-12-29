@@ -44,7 +44,8 @@ export default defineConfig({
       themes: ["github-dark"],
       plugins: [pluginCollapsibleSections(), pluginLineNumbers()],
       defaultProps: {
-        wrap: true,
+        wrap: false,
+        showLineNumbers: false,
       },
       styleOverrides: {
         codeBackground: "#0d1117",
