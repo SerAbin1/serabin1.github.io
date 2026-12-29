@@ -40,6 +40,9 @@ export default defineConfig({
     sitemap(),
     expressiveCode({
       themes: ["github-dark"],
+      defaultProps: {
+        wrap: true,
+      },
       styleOverrides: {
         codeBackground: "#0d1117",
         borderRadius: "0.5rem",
